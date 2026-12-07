@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading An HTTP Status Before Reading The Content</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Status codes are the fastest diagnostic available and the most frequently skipped.">
+<link rel="canonical" href="https://cs-provider-index-test.readthedocs.io/en/latest/reading-an-http-status-before-reading-the-content.html">
+</head>
+<body>
+<article>
+<h1>Reading An HTTP Status Before Reading The Content</h1>
+<p>Status codes are the fastest diagnostic available and the most frequently skipped.</p>
+<p>A page returning a success code while displaying an error message is worse than an honest failure: it asks for the broken version to be stored.</p>
+<p>Temporary and permanent redirects say different things about intent, and using the wrong one loses the signal the move was meant to preserve.</p>
+<p>Check what the server says before interpreting what the page shows.</p>
+</article>
+</body>
+</html>
