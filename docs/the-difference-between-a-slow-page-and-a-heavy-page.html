@@ -1,19 +1,954 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-us">
 <head>
-<meta charset="utf-8">
-<title>The Difference Between A Slow Page And A Heavy Page</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Weight and speed are related but not the same, and the fix for one rarely helps the other.">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' role='img' aria-label='GH'><rect width='64' height='64' fill='%230b1b33'/><rect x='12' y='12' width='40' height='40' fill='none' stroke='%23ffffff' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%23ffffff' font-family='Helvetica,Arial,sans-serif' font-size='14' text-anchor='middle' dominant-baseline='middle'>GH</text></svg>"/>
+    <link rel="icon" type="image/svg+xml" sizes="32x32" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' role='img' aria-label='GH'><rect width='64' height='64' fill='%230b1b33'/><rect x='12' y='12' width='40' height='40' fill='none' stroke='%23ffffff' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%23ffffff' font-family='Helvetica,Arial,sans-serif' font-size='14' text-anchor='middle' dominant-baseline='middle'>GH</text></svg>"/>
+    <link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' role='img' aria-label='GH'><rect width='64' height='64' fill='%230b1b33'/><rect x='12' y='12' width='40' height='40' fill='none' stroke='%23ffffff' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%23ffffff' font-family='Helvetica,Arial,sans-serif' font-size='14' text-anchor='middle' dominant-baseline='middle'>GH</text></svg>"/>
+    <title>The Difference Between A Slow Page And A Heavy Page</title>
+    <meta name="title" content="The Difference Between A Slow Page And A Heavy Page"/>
+    <meta name="description" content="Weight and speed are related but not the same, and the fix for one rarely helps the other."/>
+    <meta name="keywords" content="indexing diagnostics, crawl versus index, self-referencing canonical, http status checks, hosting and indexation, Granite Harbor Web Systems"/>
+    <link rel="manifest" href="/favicon/site.webmanifest"/>
+    <meta name="msapplication-TileColor" content="#000000"/>
+    <meta name="theme-color" content="#000"/>
+    <link rel="alternate" type="application/rss+xml" href="/feed.xml"/>
+    <meta property="og:image" content="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' width='1200' height='800' role='img' aria-label='Indexing diagnostics'><rect width='1200' height='800' fill='%23eef2f9'/><rect x='12' y='12' width='1176' height='776' fill='none' stroke='%232F6FEB' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%232F6FEB' font-family='Helvetica,Arial,sans-serif' font-size='80' text-anchor='middle' dominant-baseline='middle'>Indexing diagnostics</text></svg>"/>
+    <meta property="og:type" content="website"/>
+<meta property="og:title" content="The Difference Between A Slow Page And A Heavy Page"/>
+<meta property="og:description" content="Weight and speed are related but not the same, and the fix for one rarely helps the other."/>
+<meta property="og:site_name" content="Granite Harbor Web Systems"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="The Difference Between A Slow Page And A Heavy Page"/>
+<meta name="twitter:description" content="Weight and speed are related but not the same, and the fix for one rarely helps the other."/>
+<meta name="twitter:image" content="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' width='1200' height='800' role='img' aria-label='Indexing diagnostics'><rect width='1200' height='800' fill='%23eef2f9'/><rect x='12' y='12' width='1176' height='776' fill='none' stroke='%232F6FEB' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%232F6FEB' font-family='Helvetica,Arial,sans-serif' font-size='80' text-anchor='middle' dominant-baseline='middle'>Indexing diagnostics</text></svg>"/>
+<meta name="robots" content="index, follow"/>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="crossorigin"/>
+    <link href="https://storage.googleapis.com/sa-firebase-assets/o/global/css/output.css" rel="stylesheet">
+    <link href="https://storage.googleapis.com/sa-firebase-assets/o/global/css/extra.css" rel="stylesheet">
+
+    <style>
+        /* Local Business Specific Styles */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            margin: 0;
+            padding: 0 1rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            position: relative;
+            z-index: 0;
+        }
+        /* Ensure navbar always stays on top */
+        header {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 9999 !important;
+        }
+        /* Add margins to main container */
+        #__next {
+            margin: 4px 0;
+            max-width: 100%;
+            width: 100%;
+
+        }
+        .main-content {
+            margin: 0;
+            max-width: 100%;
+            width: 100%;
+            padding-top: 0;
+            position: relative;
+            z-index: 1;
+        }
+        @media (min-width: 640px) {
+            body {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            body {
+                padding-left: 2.5rem;
+                padding-right: 2.5rem;
+            }
+        }
+        @media (min-width: 1280px) {
+            body {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        /* Fix for fixed navbar - add scroll padding to all anchor targets */
+        section[id] {
+            scroll-margin-top: 100px;
+        }
+        /* Prevent content overlap */
+        .content-section {
+            position: relative;
+            overflow: visible;
+            clear: both;
+            display: block;
+            width: 100%;
+            z-index: 1;
+            margin: 4px 0 !important;
+        }
+        /* Ensure proper spacing between sections */
+        .content-section + .content-section {
+            margin-top: 0;
+            padding-top: 0;
+        }
+        /* Prevent any negative margins */
+        * {
+            box-sizing: border-box;
+        }
+        /* Override the above for header to keep it fixed */
+        header,
+        .header-section,
+        header nav {
+            box-sizing: border-box;
+        }
+        /* Ensure containers don't overflow */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            overflow: visible;
+            position: relative;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        @media (min-width: 640px) {
+            .container {
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .container {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        /* Ensure max-width containers have proper margins */
+        .max-w-7xl,
+        .max-w-4xl {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        /* Hero section right side image container */
+        .hero-image-wrapper {
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        @media (min-width: 640px) {
+            .hero-image-wrapper {
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+        }
+        @media (min-width: 768px) {
+            .hero-image-wrapper {
+                padding: 2rem;
+                margin: 2rem 0;
+            }
+        }
+        @media (min-width: 1024px) {
+            .hero-image-wrapper {
+                padding: 2.5rem;
+                margin: 2.5rem 0;
+            }
+        }
+        .hero-image-container {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            position: relative;
+            display: block;
+            padding: 0.5rem;
+        }
+        @media (min-width: 768px) {
+            .hero-image-container {
+                padding: 1rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .hero-image-container {
+                padding: 1.5rem;
+            }
+        }
+        /* Show the FULL hero image (no crop) — width:100% + height:auto at its natural aspect. The old
+           min-height + object-fit:cover forced a tall box and cropped the image on every screen. */
+        .hero-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        @media (min-width: 768px) {
+            .hero-image-container {
+                max-width: 100%;
+            }
+            .hero-image-container img {
+                min-height: 0;
+                max-height: none;
+            }
+        }
+        @media (min-width: 1024px) {
+            .hero-image-container img {
+                min-height: 0;
+                max-height: none;
+            }
+        }
+        /* Prevent text overflow in descriptions */
+        p {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+        /* Navbar height fix and z-index - merged with earlier header declaration */
+        .cid-local-business {
+            height: auto;
+            min-height: 80px;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 9999 !important;
+            background-color: white !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1) !important;
+        }
+        /* Ensure navbar nav and container don't interfere */
+        .cid-local-business nav,
+        .cid-local-business .container {
+            position: relative;
+            z-index: 1;
+        }
+        /* Ensure footer is below navbar */
+        footer {
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 768px) {
+            .content-section[id] {
+                scroll-margin-top: 90px;
+            }
+            #bannerSection {
+                margin: 80px 10px 0 10px !important;
+                padding-top: 2rem !important;
+            }
+            .cid-local-business {
+                min-height: 70px;
+            }
+            header {
+                min-height: 70px;
+            }
+        }
+        /* Button container for responsive layout - always vertical */
+        .local-btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            width: 85%;
+        }
+        @media (min-width: 640px) {
+            .local-btn-container {
+                gap: 0.5rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .local-btn-container {
+                gap: 0.5rem
+            }
+        }
+        .local-cta {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            white-space: nowrap;
+            width: 100%;
+        }
+        /* On phones the "📞 Call Now: <phone>" string can't fit on one line, and the base
+           white-space:nowrap forbade wrapping — so the number overran the button's content box and was
+           clipped mid-digit. Below 640px let it wrap and reclaim the 32px side padding. */
+        @media (max-width: 639px) {
+            .local-cta {
+                white-space: normal;
+                padding: 14px 16px;
+                overflow-wrap: break-word;
+            }
+        }
+        @media (min-width: 640px) {
+            .local-cta {
+                font-size: 1.125rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .local-cta {
+                font-size: 1.125rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .local-cta {
+                font-size: 1.25rem;
+            }
+        }
+        .local-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+        }
+        .service-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden; /* clips the full-bleed top image so only the card's corners round */
+            padding: 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin: 0;
+        }
+        .service-card img {
+            flex-shrink: 0;
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            height: auto;
+            object-fit: cover;
+            border-bottom: 1px solid #e5e7eb; /* separate the image from the text below */
+            margin-bottom: 1.5rem; /* space between the image and the heading */
+        }
+        .service-card .cs-section-text {
+            position: relative;
+            transition: max-height 0.4s ease;
+        }
+        /* The generated copy wraps each sentence in its own <p> AND puts a <br> between them, which
+           double-spaces the paragraphs. Drop the redundant <br> and use one tidy paragraph margin. */
+        .service-card .cs-section-text p {
+            margin: 0 0 0.6rem;
+            padding: 0; /* the wrapper div supplies the 28px padding; the generic .service-card p rule
+                           otherwise adds 28px bottom padding to every paragraph = the double gap */
+        }
+        .service-card .cs-section-text.cs-clamped {
+            max-height: 9em;
+            overflow: hidden;
+        }
+        .service-card .cs-section-text.cs-clamped::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2.5em;
+            background: linear-gradient(rgba(255, 255, 255, 0), #ffffff);
+            opacity: 1;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .service-card.cs-expanded .cs-section-text.cs-clamped::after {
+            opacity: 0;
+        }
+        .service-card .cs-readmore-btn {
+            display: block;
+            margin-top: 0.5rem;
+            background: none;
+            border: 0;
+            padding: 0;
+            font: inherit;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .service-card .cs-readmore-btn[hidden] {
+            display: none;
+        }
+        .service-card h3 {
+            padding-left: 28px;
+            padding-right: 28px;
+        }
+        .service-card p {
+            padding: 0 28px 28px;
+        }
+        .service-card h3 {
+            flex-shrink: 0;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .service-card p {
+            flex-grow: 1;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            hyphens: auto;
+            margin-bottom: 0;
+            display: block;
+        }
+        /* Ensure video section has proper aspect ratio */
+        .video-wrapper {
+            width: 100%;
+            max-width: 100%;
+            position: relative;
+            display: block;
+            overflow: hidden;
+        }
+        .video-wrapper > div {
+            position: relative;
+            width: 100%;
+            display: block;
+        }
+        .video-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: block;
+        }
+        /* Ensure grid doesn't cause overlap */
+        .grid {
+            display: grid;
+            width: 100%;
+            /* minmax(min(100%, 300px), 1fr): a flat 300px floor overflows viewports narrower than
+               300px + container padding (e.g. 320px phones clipped the card's right 12px). min(100%,300px)
+               drops the floor to the container width when it's below 300px, so the card never overflows,
+               while keeping the 300px preferred width whenever there's room. */
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        }
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .activeCard .chevron-icon {
+            transform: rotate(180deg);
+        }
+        .panel-body {
+            display: none;
+        }
+        .activeCard .panel-body {
+            display: block;
+        }
+        .panel-title {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            width: 100%;
+        }
+        .panel-title:hover {
+            opacity: 0.8;
+        }
+        .panel-title h3 {
+            margin: 0;
+            padding-right: 20px;
+        }
+        /* Footer specific styles */
+        #footerSection {
+            width: 100%;
+            margin-top: 0;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+        @media (min-width: 768px) {
+            #footerSection {
+                padding-top: 4rem;
+                padding-bottom: 4rem;
+            }
+        }
+        #footerSection .container {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #footerSection .grid {
+            align-items: start;
+            justify-items: start;
+        }
+        #footerSection h5 {
+            margin-bottom: 1rem;
+            display: block;
+        }
+        #footerSection ul {
+            width: 100%;
+        }
+        #footerSection li {
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        #footerSection .border-t {
+            margin-top: 2rem;
+            padding-top: 2rem;
+        }
+        @media (max-width: 640px) {
+            #footerSection .grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            #footerSection {
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+        }
+    </style>
+    <style>
+        /* text-3xl and the responsive (md:/lg:) text utilities are purged from the shared
+           output.css, so section titles using them collapse to the tiny inherited size. Pin them
+           to 2.25rem (text-4xl) to match the Standard Authority template, whose titles use the
+           surviving text-4xl/text-5xl utilities. */
+        h2[class*="text-3xl"] {
+            font-size: 2.25rem !important;
+            line-height: 1.15 !important;
+        }
+
+        /* py-16/20/24 section-spacing utilities are also purged from output.css, so the CTA and
+           location sections lose their vertical padding and the heading hugs the top. Restore
+           comfortable spacing (Standard Authority keeps pt-10/pb-10, which survive). */
+        #contactSection,
+        #locationSection {
+            padding-top: 3rem !important;
+            padding-bottom: 3rem !important;
+        }
+        /* Location/map section sits in the tight .content-section rhythm here, so give the map
+           extra breathing room below it before the CTA. */
+        #locationSection {
+            padding-bottom: 5rem !important;
+        }
+
+        /* The shared extra.css paints ALL headings with a navy gradient via
+           -webkit-text-fill-color: transparent, which makes each heading's own `color` invisible.
+           The builder recolors headings by var-izing that `color` (#FF6B35 -> var(--cs-primary)),
+           so the transparent fill must be released for content headings — otherwise the brand
+           color never shows. Footer h5s are intentionally excluded (they stay light on dark). */
+        main h1,
+        main h2,
+        main h3 {
+            background: none !important;
+            -webkit-text-fill-color: currentColor !important;
+            -webkit-background-clip: border-box !important;
+            background-clip: border-box !important;
+        }
+    </style>
+    
+<style data-cs-responsive="1">
+/* overflow guardrails (all widths): a too-wide element — a decorative 200%-width heading image, an
+   embed, or media — must never force a page horizontal scrollbar / white gutter. clip (NOT hidden)
+   so the fixed/sticky headers keep working. */
+html,body{overflow-x:clip}
+/* Media and flex children must be shrinkable inside responsive rows. Without min-width:0,
+   long generated text or intrinsic image dimensions can widen a flex item beyond the viewport
+   even when the media itself has max-width:100%. */
+.main-content, .content-section, .container, .flex, .flex-1, .hero-image-wrapper, .hero-image-container {
+    min-width: 0;
+    max-width: 100%;
+}
+img,svg,video,iframe{display:block;max-width:100%;height:auto}
+.hero-image-container img{width:100%;max-width:100%;height:auto;object-fit:contain}
+/* base gap-* (purged from output.css) */
+.gap-2{gap:0.5rem}
+.gap-4{gap:1rem}
+.gap-5{gap:1.25rem}
+.gap-6{gap:1.5rem}
+.gap-8{gap:2rem}
+.gap-10{gap:2.5rem}
+.gap-12{gap:3rem}
+.gap-16{gap:4rem}
+@media(min-width:768px){.md\:flex-row{flex-direction:row}.md\:gap-10{gap:2.5rem}.md\:gap-12{gap:3rem}.md\:gap-16{gap:4rem}.md\:gap-6{gap:1.5rem}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:mb-10{margin-bottom:2.5rem}.md\:mb-12{margin-bottom:3rem}.md\:mb-16{margin-bottom:4rem}.md\:mb-20{margin-bottom:5rem}.md\:mb-4{margin-bottom:1rem}.md\:mb-6{margin-bottom:1.5rem}.md\:mb-8{margin-bottom:2rem}.md\:mt-5{margin-top:1.25rem}.md\:p-4{padding:1rem}.md\:p-6{padding:1.5rem}.md\:pb-20{padding-bottom:5rem}.md\:pb-24{padding-bottom:6rem}.md\:pr-8{padding-right:2rem}.md\:pt-32{padding-top:8rem}.md\:pt-8{padding-top:2rem}.md\:px-6{padding-left:1.5rem;padding-right:1.5rem}.md\:py-20{padding-top:5rem;padding-bottom:5rem}.md\:py-24{padding-top:6rem;padding-bottom:6rem}.md\:py-28{padding-top:7rem;padding-bottom:7rem}.md\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.md\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.md\:space-y-4 > :not([hidden]) ~ :not([hidden]){margin-top:1rem}.md\:space-y-5 > :not([hidden]) ~ :not([hidden]){margin-top:1.25rem}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-3xl{font-size:1.875rem;line-height:2.25rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-left{text-align:left}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}.md\:w-1\/3{width:33.333333%}.md\:w-auto{width:auto}}
+/* Mobile header: the Mobirise navbar-expand-lg markup ships no hamburger/JS, so below the lg
+   breakpoint the brand + nav links + CTA overflow the viewport and the fixed header can cover the
+   hero title. Stack the header (brand on its own row, nav wraps centered beneath) and clear the
+   hero. Scoped to <header>, so it never touches page content. */
+@media(max-width:767px){
+/* page-level guard: a nav/CTA wider than the phone viewport (the fixed header sits outside
+   main's own overflow clip) must never force horizontal scroll. clip (not hidden) so agency's
+   sticky header keeps working. */
+html,body{overflow-x:clip;max-width:100%}
+.navbar>.container{flex-wrap:wrap;justify-content:center;text-align:center;row-gap:0.5rem}
+header .navbar-brand{width:100%;display:flex;justify-content:center}
+header .navbar-caption{font-size:1.05rem !important;line-height:1.2}
+header .navbar-brand img{height:36px !important;width:auto}
+header nav ul{width:100%;flex-wrap:wrap;justify-content:center;align-items:center;gap:0.5rem 0.9rem !important;font-size:0.9rem !important}
+#bannerSection,.header1{padding-top:6.5rem !important}
+/* Hero columns: when the hero stacks (flex-col + items-center), a .flex-1 sizes to its content's max
+   width and (min-width:auto) won't shrink, so long paragraphs/headings overflow and clip on the right.
+   Force full width + shrinkable on mobile so the text wraps to the viewport. */
+#bannerSection .flex-1{width:100% !important;min-width:0}
+}
+@media(min-width:1024px){.lg\:gap-12{gap:3rem}.lg\:gap-16{gap:4rem}.lg\:gap-20{gap:5rem}.lg\:gap-32{gap:8rem}.lg\:gap-8{gap:2rem}.lg\:grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:mb-16{margin-bottom:4rem}.lg\:mb-20{margin-bottom:5rem}.lg\:p-8{padding:2rem}.lg\:pb-24{padding-bottom:6rem}.lg\:pb-28{padding-bottom:7rem}.lg\:pb-44{padding-bottom:11rem}.lg\:pt-20{padding-top:5rem}.lg\:pt-24{padding-top:6rem}.lg\:pt-56{padding-top:14rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:py-24{padding-top:6rem;padding-bottom:6rem}.lg\:py-28{padding-top:7rem;padding-bottom:7rem}.lg\:py-32{padding-top:8rem;padding-bottom:8rem}.lg\:text-2xl{font-size:1.5rem;line-height:2rem}.lg\:text-5xl{font-size:3rem;line-height:1}.lg\:text-6xl{font-size:3.75rem;line-height:1}.lg\:text-lg{font-size:1.125rem;line-height:1.75rem}.lg\:text-xl{font-size:1.25rem;line-height:1.75rem}.lg\:w-1\/2{width:50%}}
+</style>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Granite Harbor Web Systems",
+    "url": "https://www.example.com/",
+    "description": "Technical SEO and publishing infrastructure for teams that ship a lot of pages.",
+    "telephone": "+1 (617) 555-0147",
+    "email": "hello@example.com",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "1 Example Plaza",
+        "addressLocality": "Northvale",
+        "addressRegion": "EX",
+        "postalCode": "00000",
+        "addressCountry": "US"
+    }
+}
+</script>
+
 <link rel="canonical" href="https://cs-provider-index-test.readthedocs.io/en/latest/the-difference-between-a-slow-page-and-a-heavy-page.html">
 </head>
 <body>
-<article>
-<h1>The Difference Between A Slow Page And A Heavy Page</h1>
-<p>Weight and speed are related but not the same, and the fix for one rarely helps the other.</p>
-<p>A heavy page carries bytes: images, fonts, scripts. A slow page makes a reader wait, often while a single blocking request resolves.</p>
-<p>A one megabyte page served from cache can feel instant. A twenty kilobyte page behind a slow lookup does not.</p>
-<p>Measure the wait a reader experiences, not the total transferred.</p>
-</article>
+<div id="__next">
+    <header style="position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 9999; background-color: white; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
+        <section class="menu menu1 cid-local-business py-4 bg-white shadow-md" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 9999 !important; height: auto; min-height: 80px; background-color: white !important; margin: 0; padding: 1rem 0;">
+            <nav class="navbar navbar-expand-lg px-0" style="position: relative; z-index: 1;">
+                <div class="container mx-auto flex justify-between items-center px-4 md:px-6 lg:px-8 max-w-7xl" style="position: relative; z-index: 1;">
+                    <div class="navbar-brand">
+                        <span class="navbar-caption-wrap" style="display: flex; align-items: center; gap: 10px;">
+                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' width='64' height='64' role='img' aria-label='GH'><rect width='64' height='64' fill='%230b1b33'/><rect x='12' y='12' width='40' height='40' fill='none' stroke='%23ffffff' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%23ffffff' font-family='Helvetica,Arial,sans-serif' font-size='14' text-anchor='middle' dominant-baseline='middle'>GH</text></svg>" alt="Granite Harbor Web Systems" style="height: 50px; width: auto;">
+                            <a class="navbar-caption text-2xl md:text-3xl font-bold display-7" style="color: #2F6FEB; text-decoration: none;" href="#bannerSection">Granite Harbor Web Systems</a>
+                        </span>
+                    </div>
+                    <ul class="flex gap-4 md:gap-6 lg:gap-8 text-sm md:text-base lg:text-lg font-medium items-center" style="color: #666; list-style: none; margin: 0; padding: 0; position: relative; z-index: 1; gap: 10px;">
+                        <li><a href="#servicesSection" class="hover:text-[#2F6FEB] transition-colors duration-200" style="text-decoration: none; color: inherit;">Services</a></li>
+                        <li><a href="#faqSection" class="hover:text-[#2F6FEB] transition-colors duration-200" style="text-decoration: none; color: inherit;">FAQ</a></li>
+                        <li><a href="#locationSection" class="hover:text-[#2F6FEB] transition-colors duration-200" style="text-decoration: none; color: inherit;">Location</a></li>
+                        <li><a href="#contactSection" class="local-cta text-sm md:text-base px-4 py-2 md:px-6 md:py-2" style="text-decoration: none; position: relative; z-index: 1;">Call Now</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </section>
+    </header>
+
+    <main class="overflow-hidden main-content" style="overflow-x: hidden; overflow-y: visible; width: 100%; position: relative;">
+        <!-- Hero Section with Prominent CTA -->
+        <section id="bannerSection" class="pt-32 pb-20 bg-gradient-to-br from-[#f8f9fa] to-[#e9ecef] content-section" style="margin-top: 100px; padding-bottom: 3rem;">
+            <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl">
+                <div class="flex md:flex-row gap-16 flex-col items-center">
+                    <div class="flex-1" style="padding-top: 6rem;">
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6" style="color: #2F6FEB; line-height: 1.2;">
+                            The Difference Between A Slow Page And A Heavy Page
+                        </h1>
+                        <p class="text-xl mb-8 leading-relaxed opacity-80" style="color: #333; line-height: 1.6; max-width: 600px;">
+                            Weight and speed are related but not the same, and the fix for one rarely helps the other. Teams working with <a href="https://www.example.com/">Granite Harbor Web Systems</a> start from the response a crawler actually receives, not from the page a browser renders.
+                        </p>
+                        <div class="local-btn-container" style="margin-bottom: 2rem;">
+                            <a href="tel:+1 (617) 555-0147" class="local-cta" style="color: #ffffff;">
+                                Call Now: +1 (617) 555-0147
+                            </a>
+                        </div>
+                    </div>
+                    <div class="flex-1 hero-image-wrapper">
+                        <div class="hero-image-container">
+                            <img class="rounded-2xl shadow-2xl" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' width='1200' height='800' role='img' aria-label='Indexing diagnostics'><rect width='1200' height='800' fill='%23eef2f9'/><rect x='12' y='12' width='1176' height='776' fill='none' stroke='%232F6FEB' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%232F6FEB' font-family='Helvetica,Arial,sans-serif' font-size='80' text-anchor='middle' dominant-baseline='middle'>Indexing diagnostics</text></svg>" alt="The Difference Between A Slow Page And A Heavy Page">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services/Article Section -->
+
+        <section id="servicesSection" data-cs-section="services" data-cs-heading="ai" class="py-16 md:py-20 lg:py-24 bg-white content-section" style="margin-top: 1rem; margin-bottom: 0; padding-top: 3rem; padding-bottom: 4rem; clear: both; display: block;">
+            <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl" style="overflow: visible;">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-12 md:mb-16 lg:mb-20" style="color: #2F6FEB; margin-bottom: 3rem; display: block;">The Difference Between A Slow Page And A Heavy Page: the short version</h2>
+                <div class="grid md:grid-cols-2 gap-8 md:gap-10 lg:gap-12" style="margin-bottom: 0; gap: 10px;">
+
+                    <div class="service-card" style="margin-bottom: 0;">
+
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' width='800' height='450' role='img' aria-label='Response'><rect width='800' height='450' fill='%23e8eef9'/><rect x='12' y='12' width='776' height='426' fill='none' stroke='%232F6FEB' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%232F6FEB' font-family='Helvetica,Arial,sans-serif' font-size='45' text-anchor='middle' dominant-baseline='middle'>Response</text></svg>" alt="What the response actually says"/>
+
+                        <h3 class="text-xl md:text-2xl font-bold mb-3 md:mb-4" style="color: #1a1a1a; margin-bottom: 1rem; display: block;">What the response actually says</h3>
+                        <div style="padding: 0 28px 28px; flex-grow: 1;">
+                            <div class="cs-section-text opacity-80 text-base md:text-lg leading-relaxed" style="line-height: 1.7; overflow-wrap: break-word;">A heavy page carries bytes: images, fonts, scripts. A slow page makes a reader wait, often while a single blocking request resolves.
+                            <button type="button" class="cs-readmore-btn" hidden>Read more</button>
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" style="margin-bottom: 0;">
+
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' width='800' height='450' role='img' aria-label='Hosting'><rect width='800' height='450' fill='%23e9f2ec'/><rect x='12' y='12' width='776' height='426' fill='none' stroke='%232d7a4f' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%232d7a4f' font-family='Helvetica,Arial,sans-serif' font-size='45' text-anchor='middle' dominant-baseline='middle'>Hosting</text></svg>" alt="Where the page is published"/>
+
+                        <h3 class="text-xl md:text-2xl font-bold mb-3 md:mb-4" style="color: #1a1a1a; margin-bottom: 1rem; display: block;">Where the page is published</h3>
+                        <div style="padding: 0 28px 28px; flex-grow: 1;">
+                            <div class="cs-section-text opacity-80 text-base md:text-lg leading-relaxed" style="line-height: 1.7; overflow-wrap: break-word;">A one megabyte page served from cache can feel instant. A twenty kilobyte page behind a slow lookup does not.
+                            <button type="button" class="cs-readmore-btn" hidden>Read more</button>
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="service-card" style="margin-bottom: 0;">
+
+                        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450' width='800' height='450' role='img' aria-label='Measurement'><rect width='800' height='450' fill='%23f6eee8'/><rect x='12' y='12' width='776' height='426' fill='none' stroke='%23b4531f' stroke-width='3' opacity='0.35'/><text x='50%' y='50%' fill='%23b4531f' font-family='Helvetica,Arial,sans-serif' font-size='45' text-anchor='middle' dominant-baseline='middle'>Measurement</text></svg>" alt="What to measure, and what to ignore"/>
+
+                        <h3 class="text-xl md:text-2xl font-bold mb-3 md:mb-4" style="color: #1a1a1a; margin-bottom: 1rem; display: block;">What to measure, and what to ignore</h3>
+                        <div style="padding: 0 28px 28px; flex-grow: 1;">
+                            <div class="cs-section-text opacity-80 text-base md:text-lg leading-relaxed" style="line-height: 1.7; overflow-wrap: break-word;">Measure the wait a reader experiences, not the total transferred.
+                            <button type="button" class="cs-readmore-btn" hidden>Read more</button>
+                        </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faqSection" data-cs-section="faq" class="py-16 md:py-20 lg:py-24 bg-white content-section" style="margin-top: 0;">
+            <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-4xl">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-12 md:mb-16" style="color: #2F6FEB;">Frequently Asked Questions</h2>
+                <div class="w-full">
+                    <div id="accordion_1" itemscope="itemscope" itemtype="https://schema.org/FAQPage" class="space-y-4 md:space-y-5">
+
+                        <div class="border-2 border-gray-200 rounded-xl p-5 md:p-6 lg:p-8 transition-all duration-200 hover:border-gray-300" itemscope="itemscope" itemprop="mainEntity" itemtype="https://schema.org/Question" style="margin-bottom: 10px;">
+                            <div class="card-header" role="tab">
+                                <button class="panel-title flex items-center justify-between w-full text-left" onclick="this.closest('.border-2').classList.toggle('activeCard')">
+                                    <h3 class="text-lg md:text-xl lg:text-xl font-bold pr-4" itemprop="name" style="color: #1a1a1a;">
+                                        Does a page have to be crawled before it can be indexed?
+                                    </h3>
+                                    <svg class="chevron-icon transition-transform duration-300 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width: 24px; min-width: 24px; height: 24px; fill: #666;">
+                                        <path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="panel-body mt-4 md:mt-5 opacity-80" itemscope="itemscope" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                                <div itemprop="text">
+                                    <p class="text-base md:text-lg leading-relaxed" style="color: #666;">A fetch and a decision to store are separate events. A page can be fetched on a regular schedule for months and never be stored, and nothing in that pattern is a fault to repair.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-2 border-gray-200 rounded-xl p-5 md:p-6 lg:p-8 transition-all duration-200 hover:border-gray-300" itemscope="itemscope" itemprop="mainEntity" itemtype="https://schema.org/Question" style="margin-bottom: 10px;">
+                            <div class="card-header" role="tab">
+                                <button class="panel-title flex items-center justify-between w-full text-left" onclick="this.closest('.border-2').classList.toggle('activeCard')">
+                                    <h3 class="text-lg md:text-xl lg:text-xl font-bold pr-4" itemprop="name" style="color: #1a1a1a;">
+                                        How long should we wait before treating a page as not indexed?
+                                    </h3>
+                                    <svg class="chevron-icon transition-transform duration-300 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width: 24px; min-width: 24px; height: 24px; fill: #666;">
+                                        <path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="panel-body mt-4 md:mt-5 opacity-80" itemscope="itemscope" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                                <div itemprop="text">
+                                    <p class="text-base md:text-lg leading-relaxed" style="color: #666;">Long enough for the host to have been visited more than once. A single week on a new hostname tells you almost nothing, because the host&#x27;s own history is still being formed.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-2 border-gray-200 rounded-xl p-5 md:p-6 lg:p-8 transition-all duration-200 hover:border-gray-300" itemscope="itemscope" itemprop="mainEntity" itemtype="https://schema.org/Question" style="margin-bottom: 10px;">
+                            <div class="card-header" role="tab">
+                                <button class="panel-title flex items-center justify-between w-full text-left" onclick="this.closest('.border-2').classList.toggle('activeCard')">
+                                    <h3 class="text-lg md:text-xl lg:text-xl font-bold pr-4" itemprop="name" style="color: #1a1a1a;">
+                                        Does the hosting domain change the outcome for identical content?
+                                    </h3>
+                                    <svg class="chevron-icon transition-transform duration-300 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width: 24px; min-width: 24px; height: 24px; fill: #666;">
+                                        <path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="panel-body mt-4 md:mt-5 opacity-80" itemscope="itemscope" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                                <div itemprop="text">
+                                    <p class="text-base md:text-lg leading-relaxed" style="color: #666;">Yes. Two identical documents on different hosts are not treated identically: a host carries the reputation of everything already published on it, and a new document inherits part of that before anyone reads it.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-2 border-gray-200 rounded-xl p-5 md:p-6 lg:p-8 transition-all duration-200 hover:border-gray-300" itemscope="itemscope" itemprop="mainEntity" itemtype="https://schema.org/Question" style="margin-bottom: 10px;">
+                            <div class="card-header" role="tab">
+                                <button class="panel-title flex items-center justify-between w-full text-left" onclick="this.closest('.border-2').classList.toggle('activeCard')">
+                                    <h3 class="text-lg md:text-xl lg:text-xl font-bold pr-4" itemprop="name" style="color: #1a1a1a;">
+                                        Is a sitemap enough on its own?
+                                    </h3>
+                                    <svg class="chevron-icon transition-transform duration-300 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width: 24px; min-width: 24px; height: 24px; fill: #666;">
+                                        <path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="panel-body mt-4 md:mt-5 opacity-80" itemscope="itemscope" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                                <div itemprop="text">
+                                    <p class="text-base md:text-lg leading-relaxed" style="color: #666;">No. A sitemap helps where discovery is genuinely hard - pages with no inbound links, or a site reorganised faster than it is re-walked. It does nothing for a page that is already reachable and simply not considered worth storing.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-2 border-gray-200 rounded-xl p-5 md:p-6 lg:p-8 transition-all duration-200 hover:border-gray-300" itemscope="itemscope" itemprop="mainEntity" itemtype="https://schema.org/Question" style="margin-bottom: 10px;">
+                            <div class="card-header" role="tab">
+                                <button class="panel-title flex items-center justify-between w-full text-left" onclick="this.closest('.border-2').classList.toggle('activeCard')">
+                                    <h3 class="text-lg md:text-xl lg:text-xl font-bold pr-4" itemprop="name" style="color: #1a1a1a;">
+                                        What should we check first when a page is missing?
+                                    </h3>
+                                    <svg class="chevron-icon transition-transform duration-300 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="width: 24px; min-width: 24px; height: 24px; fill: #666;">
+                                        <path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="panel-body mt-4 md:mt-5 opacity-80" itemscope="itemscope" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+                                <div itemprop="text">
+                                    <p class="text-base md:text-lg leading-relaxed" style="color: #666;">The response itself: the status code, the content type, and whether the body served to a crawler is the page a reader sees. Most missing-page investigations end there.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Location/Map Section -->
+
+        <section id="locationSection" data-cs-section="map" class="py-16 md:py-20 lg:py-24 bg-gradient-to-br from-[#f8f9fa] to-[#e9ecef] content-section" style="margin-top: 0;">
+            <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-4xl">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-center mb-10 md:mb-12" style="color: #2F6FEB; margin-bottom: 2.5rem;">Find Us</h2>
+                <div class="w-full">
+                    <iframe src="https://maps.google.com/maps?q=1%20Example%20Plaza%20Northvale%2C%20EX%2000000&amp;t=m&amp;z=12&amp;output=embed&amp;iwloc=near" width="100%" height="450" style="border:0; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1);"
+                            title="Business Location Map" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Contact CTA Section -->
+        <section id="contactSection" data-cs-section="contact" class="py-16 md:py-20 lg:py-24 content-section" style="margin-top: 0;">
+            <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-4xl text-center">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6" style="color: #2F6FEB;">Ready to Get Started?</h2>
+                <p class="text-lg md:text-xl lg:text-2xl">We'd love to hear from you</p>
+            </div>
+        </section>
+    </main>
+
+    <footer id="footerSection" class="bg-[#2F3E57] text-white" style="background-color: #2F3E57;">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl" style="margin-left: auto; margin-right: auto; padding-top: 3rem; padding-bottom: 3rem;">
+            <div class="grid md:grid-cols-3 gap-8 md:gap-10 lg:gap-12" style="margin-bottom: 2rem; align-items: start;">
+                <div style="margin-bottom: 0;">
+                    <h5 class="text-xl md:text-2xl font-bold mb-4" style="margin-bottom: 1rem; display: block; color: white;">Granite Harbor Web Systems</h5>
+                    <p class="text-gray-300 text-sm leading-relaxed" style="line-height: 1.6; margin-bottom: 0;">Technical SEO and publishing infrastructure for teams that ship a lot of pages.</p>
+                </div>
+                <div style="margin-bottom: 0; color: #1a1a1a;">
+                    <h5 class="text-base md:text-lg font-semibold mb-4 text-gray-200" style="margin-bottom: 1rem; display: block;">Contact</h5>
+                    <ul class="space-y-2 text-sm text-gray-300" style="list-style: none; padding: 0; margin: 0; width: 100%;">
+                        <li class="flex items-center gap-2" style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" style="flex-shrink: 0; width: 1rem; height: 1rem;">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                            </svg>
+                            <a href="mailto:hello@example.com" class="hover:text-white transition-colors duration-200" style="text-decoration: none; color: inherit; word-break: break-word;">hello@example.com</a>
+                        </li>
+                        <li class="flex items-center gap-2" style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" style="flex-shrink: 0; width: 1rem; height: 1rem;">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+                            </svg>
+                            <span>+1 (617) 555-0147</span>
+                        </li>
+                        <li class="flex items-center gap-2" style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" style="flex-shrink: 0; width: 1rem; height: 1rem;">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.083 9h11.834a6.004 6.004 0 00-11.834 0z" clip-rule="evenodd"></path>
+                            </svg>
+                            <a href="https://www.example.com/" class="hover:text-white transition-colors duration-200" style="text-decoration: none; color: inherit; word-break: break-word;" target="_blank" rel="noopener">Granite Harbor Web Systems</a>
+                        </li>
+                    </ul>
+                </div>
+                <div style="margin-bottom: 0;color: #1a1a1a;">
+                    <h5 class="text-base md:text-lg font-semibold mb-4 text-gray-200" style="margin-bottom: 1rem; display: block;">Useful Links</h5>
+                    <ul class="space-y-2 text-sm text-gray-300" style="list-style: none; padding: 0; margin: 0; width: 100%;">
+                        <li style="margin-bottom: 0.5rem; display: block;"><a href="https://www.example.com/terms" class="hover:text-white transition-colors duration-200" style="text-decoration: none; color: inherit; display: inline-block;" target="_blank" rel="noopener">Terms</a></li>
+                        <li style="margin-bottom: 0.5rem; display: block;"><a href="https://www.example.com/privacy" class="hover:text-white transition-colors duration-200" style="text-decoration: none; color: inherit; display: inline-block;" target="_blank" rel="noopener">Privacy</a></li>
+                        <li style="margin-bottom: 0.5rem; display: block;"><a href="https://www.example.com/contact" class="hover:text-white transition-colors duration-200" style="text-decoration: none; color: inherit; display: inline-block;" target="_blank" rel="noopener">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div data-cs-section="extra-faq" class="border-t border-gray-600 pt-6 md:pt-8 mb-6 md:mb-8" style="border-top: 1px solid rgba(75, 85, 99, 0.5); padding-top: 2rem; margin-top: 2rem; margin-bottom: 2rem;">
+                <details>
+                    <summary class="cursor-pointer font-semibold text-sm transition-colors duration-200" style="cursor: pointer; font-weight: 600; font-size: 0.875rem; color: #1a1a1a;">Extra FAQ</summary>
+                    <div class="mt-4 space-y-3 md:space-y-4" style="margin-top: 1rem; display: block;">
+
+                        <div style="margin-bottom: 1rem;">
+                            <p class="font-semibold text-sm mb-1" style="font-weight: 600; font-size: 0.875rem; color: #1a1a1a; margin-bottom: 0.25rem;">Do you need access to our analytics to run this check?</p>
+                            <p class="text-sm leading-relaxed" style="font-size: 0.875rem; color: #333333; line-height: 1.6;">No. Every check described on this page is made from the public response alone - status, headers, and the body as a crawler receives it.</p>
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <p class="font-semibold text-sm mb-1" style="font-weight: 600; font-size: 0.875rem; color: #1a1a1a; margin-bottom: 0.25rem;">Can the same method be used on a staging host?</p>
+                            <p class="text-sm leading-relaxed" style="font-size: 0.875rem; color: #333333; line-height: 1.6;">Yes, provided the staging host answers anonymous requests. A host that requires a session cannot be assessed this way, because the crawler never gets that session.</p>
+                        </div>
+
+                    </div>
+                </details>
+            </div>
+
+            <div class="border-t border-gray-600 pt-6 md:pt-8 text-center" style="border-top: 1px solid rgba(75, 85, 99, 0.5); padding-top: 2rem; margin-top: 2rem; text-align: center;">
+                <p class="text-sm" style="font-size: 0.875rem; color: #1a1a1a; margin: 0;">&copy; 2026 Granite Harbor Web Systems. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</div>
+<script src="https://storage.googleapis.com/sa-firebase-assets/o/global/js/extra.js"
+        integrity="sha384-TG87E867Lw8yPJ5xcbZPI0RvtnA7aoBJ1i9sRpI9KRaSnSHMn5m4O//7uCwogvtS"
+        crossorigin="anonymous"></script>
+
+<style>
+    /* Inline SEO backlinks in the generated copy are bare <a> tags — the themed
+       CTA and navigation anchors all carry classes, so :not([class]) targets only
+       the body-copy backlinks and keeps them visibly clickable across every
+       Cloud Stack template without restyling any button. */
+    a:not([class]) {
+        text-decoration: underline;
+    }
+</style>
+<script>
+    (function () {
+        function setup() {
+            document.querySelectorAll('.cs-section-text').forEach(function (text) {
+                var card = text.closest('.sub-section, .case-study-card, .product-card, .feature-box, .service-card');
+                if (!card) return;
+                var btn = card.querySelector('.cs-readmore-btn');
+                if (!btn) return;
+                text.classList.add('cs-clamped');
+                if (text.scrollHeight - text.clientHeight > 4) {
+                    btn.hidden = false;
+                } else {
+                    text.classList.remove('cs-clamped');
+                }
+                btn.addEventListener('click', function () {
+                    var expanded = card.classList.toggle('cs-expanded');
+                    text.style.maxHeight = expanded ? text.scrollHeight + 'px' : '';
+                    btn.textContent = expanded ? 'Read less' : 'Read more';
+                });
+            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setup);
+        } else {
+            setup();
+        }
+    })();
+</script>
+
 </body>
 </html>
